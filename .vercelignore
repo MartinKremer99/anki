@@ -1,0 +1,11 @@
+/*
+# Only what the build needs is uploaded. Everything else, above all private/, stays on this computer.
+!/src
+!/public
+!/index.html
+!/package.json
+!/pnpm-lock.yaml
+!/tsconfig.json
+!/vite.config.ts
+!/vercel.json
+*.test.ts

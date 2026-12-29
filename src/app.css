@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-sun: #ffd91a;
+  --color-mist: #e3e9ee;
+  --color-ink: #16203d;
+  --color-soft: #45506d;
+  --color-line: #dbe6f1;
+  --color-rule: #d9444a;
+  --color-mark: #fff0a0;
+  --color-edge: #8390a6;
+  --color-night-soft: #b6c0e0;
+  --color-night-text: #ccd4ee;
+  --color-night-line: #56669c;
+  --color-night-bar: #2c3a68;
+  --color-night-field: #263358;
+  --color-night-on: #303f70;
+  --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Literata Variable', Georgia, serif;
+  --breakpoint-wide: 900px;
+  --breakpoint-desk: 1200px;
+}
+
+@layer base {
+  html { background: var(--color-mist); color: var(--color-ink); font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-size: 17px; line-height: 25px; -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: default; }
+  h1, h2, h3, p, li, button, label { overflow-wrap: anywhere; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+  .night :focus-visible { outline-color: #fff; box-shadow: 0 0 0 2px var(--color-ink); }
+  [tabindex='-1']:focus { outline: none; box-shadow: none; }
+  ::placeholder { color: #5a6580; opacity: 1; }
+  .night ::placeholder { color: var(--color-night-text); }
+}
+
+@utility page {
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);
+}
+@utility tight {
+  letter-spacing: -0.02em;
+  word-spacing: 0.06em;
+}
+@utility count {
+  font-weight: 800;
+  font-stretch: 85%;
+  letter-spacing: -0.03em;
+}
+
+/* The big number: "2×", "12×" and "Neu" all fit a phone 320 px wide. */
+.big {
+  margin-left: -0.03em;
+  font-size: calc(var(--big) * 1px);
+  line-height: 0.85;
+  font-weight: 900;
+  font-stretch: 80%;
+  letter-spacing: -0.05em;
+}
+@media (max-width: 360px), (max-height: 620px) { .big { font-size: calc(var(--big) * 0.72px); } }
+@media (min-width: 900px) and (min-height: 700px) { .big { font-size: calc(var(--big) * 1.45px); } }
+
+.ruled { background-image: repeating-linear-gradient(to bottom, transparent 0 23px, var(--color-line) 23px 24px, transparent 24px 36px); }
+
+/* The card turns on small screens. From 900 px both sides lie next to each other. */
+.flip { perspective: 1400px; }
+.sides { position: relative; height: 100%; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.sides[data-still] { transition: none; }
+.sides[data-open] { transform: rotateY(180deg); }
+.side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.side-back { transform: rotateY(180deg); visibility: hidden; }
+.sides[data-open] .side-back { visibility: visible; }
+.sides[data-open] .side-front { visibility: hidden; transition: visibility 0s 0.25s; }
+@media (min-width: 900px) {
+  .sides, .sides[data-open] { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; transform: none; }
+  .side { position: relative; inset: auto; transform: none; min-height: 0; }
+  .side-back { transition: opacity 0.2s; }
+  .sides[data-open] .side-front { visibility: visible; }
+  .sides:not([data-open]) .side-back { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sides, .side-back { transition: none; } }

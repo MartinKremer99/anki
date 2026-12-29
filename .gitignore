@@ -1,0 +1,13 @@
+# Notes, card files and project documents stay on this computer
+docs/
+private/
+
+node_modules/
+dist/
+dev-dist/
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
+.DS_Store
