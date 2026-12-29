@@ -179,7 +179,7 @@ function Sides({ card, question, open, still, listed, ticks, onTurn, onToggle, o
           </header>
           <div className="ruled flex min-h-0 flex-1 flex-col justify-between gap-4 overflow-y-auto px-5.5 pt-7 pb-5 [background-attachment:local]">
             <h1 ref={front} tabIndex={-1} className={`font-serif leading-9 font-medium whitespace-pre-line ${isQuote ? 'text-[20.5px]' : 'text-[24px]'}`}>{frontText}</h1>
-            <p className="bg-white py-1.5 text-[18px] leading-[25px] font-bold">{askFor(card, question)}</p>
+            <p className="-mx-5.5 -mb-5 bg-white px-5.5 pt-1.5 pb-6.5 text-[18px] leading-[25px] font-bold">{askFor(card, question)}</p>
           </div>
         </section>
         <section className={`${paper} side-back`} inert={!open} aria-hidden={!open} aria-label="Antwort">

@@ -9,7 +9,12 @@ export function shouldAskToInstall(): boolean {
   return apple && !installed && localStorage.getItem(LATER) === null
 }
 
-const STEPS = ['Tippe unten oder oben auf das Teilen-Symbol, das Quadrat mit dem Pfeil.', 'Wähle „Zum Home-Bildschirm“.', 'Öffne die App dort und melde dich an.']
+// Where Safari keeps "Teilen" depends on its version: next to the address, or in the menu beside it.
+const STEPS = [
+  'Tippe auf „Teilen“, das Quadrat mit dem Pfeil. Siehst du es nicht, öffne erst das Menü neben der Adresse.',
+  'Wähle „Zum Home-Bildschirm“. Fehlt das, tippe erst auf den Pfeil nach unten.',
+  'Öffne die App dort und melde dich an.',
+]
 
 export function Install({ onLater }: { onLater: () => void }) {
   return (

@@ -52,9 +52,9 @@ export function Label({ children, hint }: { children: ReactNode; hint?: string }
 export function LineField({ label, ...p }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   const id = useId()
   return (
-    <div className="flex flex-col px-5 pt-2">
+    <div className="field flex flex-col px-5 pt-2">
       <label htmlFor={id}><Label>{label}</Label></label>
-      <input id={id} type="text" autoComplete="off" {...p} className="h-11 w-full bg-transparent text-[17px] outline-offset-0" />
+      <input id={id} type="text" autoComplete="off" {...p} className="h-11 w-full bg-transparent text-[17px]" />
     </div>
   )
 }
@@ -62,7 +62,7 @@ export function LineField({ label, ...p }: InputHTMLAttributes<HTMLInputElement>
 export function AreaField({ label, hint, serif, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; hint?: string; serif?: boolean }) {
   const id = useId()
   return (
-    <div className="flex flex-col gap-1 px-5 pt-3 pb-1.5">
+    <div className="field flex flex-col gap-1 px-5 pt-3 pb-1.5">
       <label htmlFor={id}><Label hint={hint}>{label}</Label></label>
       <textarea id={id} autoComplete="off" {...p} className={join('field-sizing-content max-h-72 min-h-16 w-full resize-none bg-transparent', serif ? 'font-serif text-[19px] leading-7' : 'text-[17px] leading-7')} />
     </div>

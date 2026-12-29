@@ -31,3 +31,17 @@ for (const [width, height] of [[320, 568], [375, 667], [820, 1180]] as const) {
     expect(faults).toEqual([])
   })
 }
+
+test('the strip behind the clock has the colour of the page', async ({ page }) => {
+  await importCards(page, BAROCK)
+  const colours = () => page.evaluate(() => [document.documentElement, document.querySelector('main')!].map((el) => getComputedStyle(el).backgroundColor))
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Lernen', exact: true })).toBeVisible()
+  const [strip, start] = await colours()
+  expect(strip).toBe(start)
+  await page.getByRole('button', { name: 'Lernen', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Umdrehen' })).toBeVisible()
+  const [stripLearning, card] = await colours()
+  expect(stripLearning).toBe(card)
+  expect(stripLearning).not.toBe(strip)
+})

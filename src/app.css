@@ -23,6 +23,8 @@
 
 @layer base {
   html { background: var(--color-mist); color: var(--color-ink); font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
+  /* The strip behind the clock on an iPhone takes the colour of the page, also while the app is starting. */
+  html:has(#root:empty, main.bg-sun, div.min-h-dvh.bg-sun):not(:has(nav)) { background: var(--color-sun); }
   body { margin: 0; font-size: 17px; line-height: 25px; -webkit-tap-highlight-color: transparent; }
   button { cursor: pointer; touch-action: manipulation; }
   button:disabled { cursor: default; }
@@ -47,6 +49,11 @@
   font-stretch: 85%;
   letter-spacing: -0.03em;
 }
+
+/* A field on the paper is marked with a bar at its edge. A frame would run into the lines and switches around it. */
+.field { position: relative; }
+.field :is(input, textarea):focus-visible { outline: none; box-shadow: none; }
+.field:has(:is(input, textarea):focus-visible)::before { content: ''; position: absolute; inset: 10px auto 10px 6px; width: 4px; border-radius: 2px; background: var(--color-ink); }
 
 /* The big number: "2×", "12×" and "Neu" all fit a phone 320 px wide. */
 .big {
