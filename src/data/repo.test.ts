@@ -255,6 +255,27 @@ describe('faults found in review', () => {
     await result.bringBack()
     expect((await db.cards.get(a.id))?.deletedAt).toBeNull()
   })
+  it('brings back only cards from a backup, not epochs she removed or works she merged', async () => {
+    const a = await repo.saveCard(input({ workText: 'Goethe, Faust' }))
+    const b = await repo.saveCard(input({ workText: 'Faust I', front: 'B' }))
+    const backup = await exportAll(db)
+    await repo.deleteCard(b.id)
+    await repo.mergeWorks(b.workId!, a.workId!)
+    await repo.deleteEpoch('e-klassik')
+    const result = await importAll(repo, backup)
+    expect(result.deletedHere.map((r) => r.id)).toEqual([b.id])
+    await result.bringBack()
+    expect((await db.cards.get(b.id))?.deletedAt).toBeNull()
+    expect((await db.epochs.get('e-klassik'))?.deletedAt).not.toBeNull()
+    expect((await db.works.get(b.workId!))?.deletedAt).not.toBeNull()
+  })
+  it('goes on with the remaining cards when stopping mixed learning is taken back', async () => {
+    await three()
+    const r = await repo.recordAnswer(await repo.startMixed(false), good, meta)
+    await repo.stopSession(r.session)
+    const back = (await repo.undoLast((await repo.loadSession())!))!
+    expect(back.queue).toHaveLength(3)
+  })
   it('stops mixed learning with a result', async () => {
     await three()
     const r = await repo.recordAnswer(await repo.startMixed(false), good, meta)

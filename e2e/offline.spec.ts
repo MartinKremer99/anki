@@ -29,3 +29,9 @@ test('opens and learns without internet', async ({ page, context, browserName })
 const fonts = await page.evaluate(() => Promise.all(['16px "Archivo Variable"', '16px "Literata Variable"'].map(async (f) => (await document.fonts.load(f, 'Größe')).every((x) => x.status === 'loaded') && document.fonts.check(f, 'Größe'))))
   expect(fonts).toEqual([true, true])
 })
+
+test('says what is wrong when the browser blocks storage', async ({ page }) => {
+  await page.addInitScript(() => { for (const name of ['indexedDB', 'webkitIndexedDB']) Object.defineProperty(window, name, { value: undefined }) })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Da ist etwas schiefgegangen' })).toBeVisible()
+})

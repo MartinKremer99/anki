@@ -19,7 +19,7 @@ export const isBackup = (data: unknown): data is Backup =>
 
 export interface ImportResult {
   changed: number
-  /** Rows that the backup still has but that were deleted here later. */
+  /** Cards that the backup still has but that were deleted here later. */
   deletedHere: { table: TableName; id: Id }[]
   bringBack: () => Promise<void>
 }
@@ -35,7 +35,7 @@ export async function importAll(repo: Repo, data: unknown): Promise<ImportResult
       for (const row of data.tables[table] ?? []) {
         const old = await db.rowsOf(table).get(row.id)
         if (old && old.updatedAt >= row.updatedAt) {
-          if (old.deletedAt !== null && row.deletedAt === null && table !== 'rounds') deletedHere.push({ table, id: row.id })
+          if (old.deletedAt !== null && row.deletedAt === null && table === 'cards') deletedHere.push({ table, id: row.id })
           continue
         }
         await db.table(table).put(row)

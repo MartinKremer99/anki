@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Cloud } from '../data/cloud'
 import { AppDb } from '../data/db'
 import { Repo } from '../data/repo'
-import { allStats, areaTimes, askableIn, suggest, withKnownEpochs, type Suggestion } from '../domain/learning'
+import { allStats, areaTimes, askableIn, suggest, withKnownEpochs, withKnownWorks, type Suggestion } from '../domain/learning'
 import { alive, BASICS, type Card, type CardStats, type Epoch, type Id, type Plan, type Review, type Round, type Settings, type Thesis, type Topic, type Work } from '../domain/types'
 
 export const repo = new Repo(new AppDb())
@@ -54,7 +54,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       db.epochs.toArray(), db.works.toArray(), db.cards.toArray(), db.rounds.toArray(), db.reviews.toArray(), db.topics.toArray(), db.theses.toArray(), db.plans.toArray(), db.settings.get('settings'), db.local.get('seeded'),
     ])
     if (!seeded) return undefined
-    return { epochs: alive(epochs).sort((a, b) => a.position - b.position), works: alive(works), cards: withKnownEpochs(alive(cards), epochs), rounds: alive(rounds), reviews, topics: alive(topics), theses: alive(theses), plans: alive(plans), settings }
+    return { epochs: alive(epochs).sort((a, b) => a.position - b.position), works: alive(works), cards: withKnownWorks(withKnownEpochs(alive(cards), epochs), works), rounds: alive(rounds), reviews, topics: alive(topics), theses: withKnownWorks(alive(theses), works), plans: alive(plans), settings }
   }, [])
 
   const data = useMemo((): AppData | null => {

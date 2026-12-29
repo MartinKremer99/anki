@@ -21,11 +21,14 @@ export function Learn() {
   const [ticks, setTicks] = useState<number[]>([])
   const shownAt = useRef(0)
   const busy = useRef(false)
+  /** Set while a turned card waits for its rating, so a second tap can't rate it again. */
+  const ratable = useRef(false)
 
   const show = useCallback((next: Session, turned = false) => {
     setSession(next)
     setStill(true)
     setOpen(turned)
+    ratable.current = turned
     setTicks([])
     shownAt.current = Date.now()
   }, [])
@@ -47,8 +50,9 @@ export function Learn() {
   const listed = !!card && card.type !== 'zitat' && card.points.length > 1
 
   const give = async (outcome: Outcome, ticked: number[] = []) => {
-    if (!session || busy.current) return
+    if (!session || busy.current || !ratable.current) return
     busy.current = true
+    ratable.current = false
     try {
       const durationMs = Math.min(Date.now() - shownAt.current, 600_000)
       const result = await repo.recordAnswer(session, outcome, { question, ticked, durationMs })
@@ -58,7 +62,7 @@ export function Learn() {
       busy.current = false
     }
   }
-  const turn = () => { setStill(false); setOpen(true) }
+  const turn = () => { setStill(false); setOpen(true); ratable.current = true }
   const undo = async () => {
     if (!session || busy.current) return
     busy.current = true

@@ -23,7 +23,9 @@ for (const [width, height] of [[320, 568], [375, 667], [820, 1180]] as const) {
         if (document.documentElement.scrollWidth > innerWidth) out.push(`${name}: page scrolls sideways`)
         const small = [...document.querySelectorAll('button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && (r.height < 43.5 || r.width < 43.5) }).map((b) => `${name}: small button "${b.textContent}" ${Math.round(b.getBoundingClientRect().width)}×${Math.round(b.getBoundingClientRect().height)}`)
         const cut = [...document.querySelectorAll('button')].filter((b) => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map((b) => `${name}: text cut in "${b.textContent?.slice(0, 40)}"`)
-        return [...out, ...small, ...cut]
+        // One word on a button must not be broken in the middle.
+        const broken = [...document.querySelectorAll('button')].filter((b) => !/[\s-]/.test(b.textContent!.trim()) && b.children.length === 0 && b.firstChild && (() => { const r = document.createRange(); r.selectNodeContents(b); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1 })()).map((b) => `${name}: word broken in "${b.textContent}"`)
+        return [...out, ...small, ...cut, ...broken]
       }, path))
     }
     expect(faults).toEqual([])

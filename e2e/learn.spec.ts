@@ -133,3 +133,15 @@ test('goes on when the card on screen is deleted in another tab', async ({ page,
   await expect(page.getByText('1 von 2')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Umdrehen' })).toBeVisible()
 })
+
+test('a double tap on a rating counts once', async ({ page }) => {
+  await importCards(page, BAROCK)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lernen', exact: true }).click()
+  await page.getByRole('button', { name: 'Umdrehen' }).click()
+  await page.getByRole('button', { name: /^(Gewusst|Alles gewusst)$/ }).evaluate((b: HTMLButtonElement) => { b.click(); b.click(); setTimeout(() => b.click(), 5) })
+  await expect(page.getByText('2 von 3')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Umdrehen' })).toBeVisible()
+  await page.goto('/')
+  await expect(page.getByText('Runde 1: noch 2 von 3 Karten.')).toBeVisible()
+})

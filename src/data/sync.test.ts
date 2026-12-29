@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { allStats, areaTimes, withKnownEpochs } from '../domain/learning'
+import { allStats, areaTimes, withKnownEpochs, withKnownWorks } from '../domain/learning'
 import { AppDb } from './db'
 import { Repo, type CardInput } from './repo'
 import { adoptOwner, RowRefused, sync, UnsentWork, type Remote, type RemoteRow } from './sync'
@@ -47,6 +47,7 @@ const input = (p: Partial<CardInput> = {}): CardInput => ({ type: 'begriff', fro
 const good = { finished: true, clean: true }
 const meta = { question: 'main' as const, ticked: [], durationMs: 1 }
 const waiting = (r: Repo) => r.db.outbox.count()
+const learnOne = async (r: Repo) => r.recordAnswer(await r.startRound('e-barock'), good, meta)
 const both = async () => { for (const r of [phone, ipad, phone]) await sync(r, server) }
 const times = async (r: Repo) => areaTimes('e-barock', await r.db.rounds.toArray())
 
@@ -237,6 +238,63 @@ describe('faults found in review', () => {
       expect(withKnownEpochs(await r.db.cards.toArray(), epochs)[0]?.epochId).toBeNull()
       expect((await r.startRound('basics')).queue).toEqual([card.id])
     }
+  })
+})
+
+describe('faults found in the second review', () => {
+  it('sends the deletion of a card that is too long, so the queue gets free', async () => {
+    const long = await phone.saveCard(input({ front: 'x'.repeat(500) }))
+    server.refuses = (r) => JSON.stringify(r.data).length > 450
+    expect((await sync(phone, server)).refused).toHaveLength(1)
+    await phone.deleteCard(long.id)
+    expect((await sync(phone, server)).refused).toEqual([])
+    expect(await waiting(phone)).toBe(0)
+    expect(server.rows.get(`cards/${long.id}`)?.data.deletedAt).not.toBeNull()
+  })
+  it('agrees on one version when two devices gave the same time', async () => {
+    const card = await phone.saveCard(input())
+    await both()
+    const later = clock + 100
+    for (const [r, front] of [[phone, 'vom iPhone'], [ipad, 'vom iPad']] as const) {
+      const row = (await r.db.cards.get(card.id))!
+      await r.db.cards.put({ ...row, front, updatedAt: later })
+      await r.db.outbox.add({ table: 'cards', rowId: card.id })
+    }
+    await both()
+    expect((await phone.db.cards.get(card.id))?.front).toBe((await ipad.db.cards.get(card.id))?.front)
+  })
+  it('follows a merged work when another device still used the old one', async () => {
+    const a = await phone.saveCard(input({ workText: 'Goethe, Faust' }))
+    const b = await phone.saveCard(input({ workText: 'Faust I', front: 'B' }))
+    await both()
+    const late = await ipad.saveCard(input({ type: 'werk', front: '', workText: 'Faust I' }))
+    await phone.mergeWorks(b.workId!, a.workId!)
+    await both()
+    for (const r of [phone, ipad]) {
+      const cards = withKnownWorks(await r.db.cards.toArray(), await r.db.works.toArray())
+      expect(cards.find((c) => c.id === late.id)?.workId).toBe(a.workId)
+    }
+  })
+  it('does not bring back a completion that was taken back', async () => {
+    const card = await phone.saveCard(input())
+    const { session } = await learnOne(phone)
+    await both()
+    expect(await times(ipad)).toBe(1)
+    await phone.undoLast(session)
+    await phone.deleteCard(card.id)
+    await both()
+    for (const r of [phone, ipad]) expect(await times(r)).toBe(0)
+  })
+  it('closes a round whose last card was deleted during an interrupted sync', async () => {
+    const [a, b] = await Promise.all(['A', 'B'].map((front) => phone.saveCard(input({ front }))))
+    const s = await phone.startRound('e-barock')
+    await phone.recordAnswer({ ...s, queue: [a!.id, b!.id] }, good, meta)
+    await phone.setLocal('sync-partial', true)
+    await phone.deleteCard(b!.id)
+    expect(await times(phone)).toBe(0)
+    await sync(phone, server)
+    await sync(phone, server)
+    expect(await times(phone)).toBe(1)
   })
 })
 

@@ -13,7 +13,7 @@ export function MainButton({ className, sun, ...p }: ButtonProps & { sun?: boole
 }
 
 export function LineButton({ className, small, ...p }: ButtonProps & { small?: boolean }) {
-  return <button type="button" {...p} className={join('rounded-2xl border-2 border-current bg-transparent px-1.5 font-bold', small ? 'h-15 text-[16px]' : 'h-17 text-[18px] font-extrabold', className)} />
+  return <button type="button" {...p} className={join('rounded-2xl border-2 border-current bg-transparent px-1 font-bold', small ? 'h-15 text-[clamp(14px,4.2vw,16px)]' : 'h-17 text-[18px] font-extrabold', className)} />
 }
 
 export function IconButton({ icon, label, className, ...p }: ButtonProps & { icon: IconName; label: string }) {

@@ -143,7 +143,7 @@ export class Repo {
       await this.restore('cards', id)
       for (const round of closed) {
         const now = await this.db.rounds.get(round.id)
-        if (now?.updatedAt === round.updatedAt) await this.patch('rounds', round.id, { completedAt: null, deletedAt: null, firstGo: 0, total: 0 })
+        if (now?.updatedAt === round.updatedAt) await this.patch('rounds', round.id, { completedAt: null, deletedAt: null, firstGo: 0, total: 0, reopenedAt: this.now() })
       }
     })
   }
@@ -153,7 +153,7 @@ export class Repo {
       if (from === into) return
       for (const c of await this.db.cards.toArray()) if (c.workId === from) await this.patch('cards', c.id, { workId: into })
       for (const t of await this.db.theses.toArray()) if (t.workId === from) await this.patch('theses', t.id, { workId: into })
-      await this.remove('works', from)
+      await this.patch('works', from, { deletedAt: this.now(), mergedInto: into })
     })
   }
 
@@ -271,7 +271,7 @@ export class Repo {
 
   /** Ends mixed learning or a repeat early, so the result can be shown. */
   async stopSession(session: Session): Promise<void> {
-    await this.setLocal(SESSION, { ...session, queue: [] })
+    await this.setLocal(SESSION, { ...session, queue: [], rest: session.queue })
   }
 
   recordAnswer(session: Session, outcome: Outcome, meta: AnswerMeta): Promise<{ session: Session; end: boolean }> {
@@ -312,7 +312,7 @@ export class Repo {
       const id = last.cardId
       const without = (ids: Id[]) => ids.filter((x) => x !== id)
       const missedBefore = mine.some((r) => r.cardId === id && !r.firstGo)
-      let back: Session = { ...session, queue: [id, ...without(session.queue)], finished: without(session.finished), missed: missedBefore ? session.missed : without(session.missed) }
+      let back: Session = { ...session, queue: [id, ...without(session.queue.length ? session.queue : (session.rest ?? []))], rest: undefined, finished: without(session.finished), missed: missedBefore ? session.missed : without(session.missed) }
       if (session.kind === 'round') back = await this.withRound(back)
       await this.setLocal(SESSION, back)
       return back
@@ -336,7 +336,7 @@ export class Repo {
     const closedAt = round.completedAt ?? round.deletedAt
     if (closedAt === null) return
     for (const r of await this.db.rounds.toArray()) {
-      if (r.areaId === round.areaId && (r.completedAt === closedAt || r.deletedAt === closedAt)) await this.patch('rounds', r.id, { completedAt: null, deletedAt: null, firstGo: 0, total: 0 })
+      if (r.areaId === round.areaId && (r.completedAt === closedAt || r.deletedAt === closedAt)) await this.patch('rounds', r.id, { completedAt: null, deletedAt: null, firstGo: 0, total: 0, reopenedAt: this.now() })
     }
   }
 
@@ -361,9 +361,11 @@ export class Repo {
       for (const { kind, data } of rows) {
         if (!TABLES.includes(kind)) continue
         const old = await this.db.rowsOf(kind).get(data.id)
-        if (old && old.updatedAt >= data.updatedAt) continue
+        // With equal times the server's version counts, so that all devices end up with the same one.
+        if (old && old.updatedAt > data.updatedAt) continue
+        if (old && old.updatedAt === data.updatedAt && JSON.stringify(old) === JSON.stringify(data)) continue
         // A round finished here stays finished, even if another device closed it together with its own.
-        if (kind === 'rounds' && data.deletedAt !== null && old && old.deletedAt === null && (old as Round).completedAt !== null) {
+        if (kind === 'rounds' && data.deletedAt !== null && old && old.deletedAt === null && ((old as Round).completedAt ?? 0) > ((data as Round).reopenedAt ?? 0)) {
           await this.store('rounds', { ...(old as Round), updatedAt: Math.max(this.now(), data.updatedAt + 1) })
           continue
         }

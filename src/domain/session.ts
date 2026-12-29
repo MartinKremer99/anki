@@ -11,6 +11,8 @@ export interface Session {
   /** Cards missed at least once, or only half known. */
   missed: Id[]
   total: number
+  /** What was still to come when mixed learning was stopped. */
+  rest?: Id[]
 }
 
 export interface Outcome {

@@ -27,7 +27,7 @@ export function Settings() {
     if (!f) return
     try {
       const result = await importAll(repo, JSON.parse(await f.text()))
-      setGone(result.deletedHere.some((r) => r.table === 'cards') ? result : null)
+      setGone(result.deletedHere.length ? result : null)
       toast({ text: result.changed ? 'Sicherung eingelesen' : 'Es war schon alles da' })
     } catch {
       toast({ text: 'Das ist keine Sicherung dieser App.' })
@@ -54,7 +54,7 @@ export function Settings() {
         <input ref={file} type="file" accept="application/json,.json" className="hidden" aria-label="Sicherung wählen" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
         {gone && (
           <div className="flex flex-col gap-2 rounded-xl bg-mark p-4">
-            <p>In der Sicherung {gone.deletedHere.filter((r) => r.table === 'cards').length === 1 ? 'ist eine Karte, die' : `sind ${cardsText(gone.deletedHere.filter((r) => r.table === 'cards').length)}, die`} du später gelöscht hast.</p>
+            <p>In der Sicherung {gone.deletedHere.length === 1 ? 'ist eine Karte, die' : `sind ${cardsText(gone.deletedHere.length)}, die`} du später gelöscht hast.</p>
             <LineButton small onClick={() => void gone.bringBack().then(() => { setGone(null); toast({ text: 'Wieder da' }) })}>Zurückholen</LineButton>
           </div>
         )}

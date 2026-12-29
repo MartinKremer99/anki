@@ -21,7 +21,7 @@ export function CardRow({ card, active }: { card: Card; active?: boolean }) {
   const work = works.find((w) => w.id === card.workId)
   const detail = [TYPE_NAMES[card.type], work && (card.type === 'zitat' || card.question) ? formatWork(work, false) : card.points.length > 1 ? plural(card.points.length, 'Punkt', 'Punkte') : '', status].filter(Boolean).join(', ')
   return (
-    <button type="button" aria-current={active || undefined} onClick={() => navigate(`/karte/${card.id}`)} className={`flex min-h-[70px] w-full shrink-0 items-center justify-between gap-3.5 rounded-2xl border-2 bg-white px-4 py-2.5 text-left ${active ? 'border-ink' : 'border-transparent'}`}>
+    <button type="button" aria-current={active || undefined} onClick={() => navigate(`/karte/${card.id}`)} className={`flex min-h-[70px] wrap-anywhere w-full shrink-0 items-center justify-between gap-3.5 rounded-2xl border-2 bg-white px-4 py-2.5 text-left ${active ? 'border-ink' : 'border-transparent'}`}>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="line-clamp-2 leading-[22px] font-bold">{title(card)}</span>
         <span className="line-clamp-1 text-[15px] leading-5 text-soft">{detail}</span>

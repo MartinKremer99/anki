@@ -43,8 +43,9 @@ export async function sync(repo: Repo, remote: Remote): Promise<SyncResult> {
     await repo.setLocal(CURSOR, cursor)
     if (!page.more) break
   }
+  const wasPartial = await repo.getLocal(PARTIAL)
   await repo.setLocal(PARTIAL, undefined)
-  if (received) await repo.settleRounds()
+  if (received || wasPartial) await repo.settleRounds()
   return { sent, received, refused }
 }
 
@@ -71,9 +72,22 @@ async function pushAll(remote: Remote, rows: RemoteRow[]): Promise<RemoteRow[]> 
     return []
   } catch (error) {
     if (!(error instanceof RowRefused)) throw error
-    if (rows.length === 1) return rows
+    if (rows.length === 1) return pushDeletion(remote, rows[0]!)
     const half = Math.ceil(rows.length / 2)
     return [...(await pushAll(remote, rows.slice(0, half))), ...(await pushAll(remote, rows.slice(half)))]
+  }
+}
+
+/** A deleted card doesn't need its text anymore. Without it even one that was too long can be sent. */
+async function pushDeletion(remote: Remote, row: RemoteRow): Promise<RemoteRow[]> {
+  if (row.data.deletedAt === null) return [row]
+  const short = Object.fromEntries(Object.entries(row.data).map(([k, v]) => [k, Array.isArray(v) ? [] : typeof v === 'string' && v.length > 80 ? '' : v])) as unknown as Row
+  try {
+    await remote.push([{ ...row, data: short }])
+    return []
+  } catch (error) {
+    if (!(error instanceof RowRefused)) throw error
+    return [row]
   }
 }
 

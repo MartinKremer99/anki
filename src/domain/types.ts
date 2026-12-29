@@ -21,6 +21,8 @@ export interface Work extends Row {
   title: string
   year: string
   epochId: Id | null
+  /** Set when it was merged into another work. Cards added elsewhere in the meantime follow it. */
+  mergedInto?: Id
 }
 
 export interface Card extends Row {
@@ -45,6 +47,8 @@ export interface Round extends Row {
   completedAt: number | null
   firstGo: number
   total: number
+  /** When a completion was last taken back. An older completion from another device doesn't count then. */
+  reopenedAt?: number
 }
 
 export type Kind = 'round' | 'mixed' | 'repeat'

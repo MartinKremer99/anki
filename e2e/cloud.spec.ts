@@ -119,3 +119,9 @@ test('signs in, learns on one device and finds it on the other', async ({ browse
   await ipad.getByRole('button', { name: 'Abmelden' }).click()
   await expect(ipad.getByRole('button', { name: 'Anmelden' })).toBeVisible()
 })
+
+test('says what is wrong when the browser blocks storage', async ({ page }) => {
+  await page.addInitScript(() => { for (const name of ['indexedDB', 'webkitIndexedDB']) Object.defineProperty(window, name, { value: undefined }) })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Da ist etwas schiefgegangen' })).toBeVisible()
+})

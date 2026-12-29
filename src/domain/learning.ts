@@ -1,4 +1,4 @@
-import { alive, BASICS, type Card, type CardStats, type Epoch, type Id, type Question, type Review, type Round, type Status } from './types'
+import { alive, BASICS, type Card, type CardStats, type Epoch, type Id, type Question, type Review, type Round, type Status, type Work } from './types'
 
 /** A night should lie between two good answers before a card counts as known. */
 export const NIGHT = 8 * 3_600_000
@@ -16,6 +16,17 @@ export const isAskable = (card: Card): boolean =>
 export function withKnownEpochs(cards: Card[], epochs: Epoch[]): Card[] {
   const known = new Set(alive(epochs).map((e) => e.id))
   return cards.map((c) => (c.epochId === null || known.has(c.epochId) ? c : { ...c, epochId: null }))
+}
+
+/** Follows merged works, so a card never points to one that is gone. */
+export function withKnownWorks<T extends { workId: Id | null }>(rows: T[], works: Work[]): T[] {
+  const moved = new Map(works.filter((w) => w.deletedAt !== null && w.mergedInto).map((w) => [w.id, w.mergedInto!]))
+  if (moved.size === 0) return rows
+  return rows.map((row) => {
+    let id = row.workId
+    for (let i = 0; id !== null && moved.has(id) && i < 20; i++) id = moved.get(id)!
+    return id === row.workId ? row : { ...row, workId: id }
+  })
 }
 
 export const areaOf = (card: Card): Id => card.epochId ?? BASICS
