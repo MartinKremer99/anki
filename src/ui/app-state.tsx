@@ -78,7 +78,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const show = useCallback((next: Toast) => {
     clearTimeout(timer.current)
     setToast(next)
-    timer.current = window.setTimeout(() => setToast(null), 10_000)
+    timer.current = window.setTimeout(() => setToast(null), next.undo ? 10_000 : 3_500)
   }, [])
 
   if (!data) return <div className="min-h-dvh bg-sun" />

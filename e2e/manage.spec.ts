@@ -8,6 +8,7 @@ test('shows corrections before importing and leaves out what she does not want',
   await page.getByRole('button', { name: 'Weglassen' }).first().click()
   await page.getByRole('button', { name: '2 Karten speichern' }).click()
   await expect(page.getByText('2 Karten gespeichert')).toBeVisible()
+  await expect(page.getByText('2 Karten gespeichert')).toBeHidden({ timeout: 5000 })
   await page.goto('/suche')
   await page.getByRole('searchbox').fill('rauch')
   await expect(page.getByRole('heading', { name: '1 Karte' })).toBeVisible()
